@@ -17,16 +17,31 @@ function verifierQuantite(quantite, stock) {
 
 // Somme des lignes du panier : [{ price, quantity }, ...]
 function sousTotal(lignes) {
-  return lignes.reduce((somme, ligne) => somme + ligne.price * ligne.quantity, 0);
+  return lignes.reduce(
+    (somme, ligne) => somme + ligne.price * ligne.quantity,
+    0,
+  );
 }
 
 // Applique les codes promo saisis par le client.
+// function appliquerPromos(montant, codes = []) {
+//   const uniques = codes;
+//   return uniques.reduce((m, code) => {
+//     if (!(code in PROMOS)) {
+//       throw new Error(`Code promo inconnu : ${code}`);
+//     }
+//     return m * (1 - PROMOS[code]);
+//   }, montant);
+// }
+
 function appliquerPromos(montant, codes = []) {
-  const uniques = codes;
+  const uniques = [...new Set(codes)];
+
   return uniques.reduce((m, code) => {
     if (!(code in PROMOS)) {
       throw new Error(`Code promo inconnu : ${code}`);
     }
+
     return m * (1 - PROMOS[code]);
   }, montant);
 }
@@ -43,7 +58,15 @@ function fraisLivraison(montant, ville) {
 // Total à payer : sous-total, moins les remises, plus la livraison
 function calculerTotal(lignes, { codes = [], ville } = {}) {
   const apresRemise = appliquerPromos(sousTotal(lignes), codes);
-  return Math.round((apresRemise + fraisLivraison(apresRemise, ville)) * 100) / 100;
+  return (
+    Math.round((apresRemise + fraisLivraison(apresRemise, ville)) * 100) / 100
+  );
 }
 
-module.exports = { verifierQuantite, sousTotal, appliquerPromos, fraisLivraison, calculerTotal };
+module.exports = {
+  verifierQuantite,
+  sousTotal,
+  appliquerPromos,
+  fraisLivraison,
+  calculerTotal,
+};
